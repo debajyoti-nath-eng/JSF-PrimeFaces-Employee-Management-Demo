@@ -1,0 +1,48 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <!--
+        A protected view (see <protected-views> in faces-config.xml): it opens only from a link Faces rendered,
+        which carries the jakarta.faces.Token parameter. Typing /admin/import.xhtml gives a 403 page.
+    -->
+    <ui:define name="title">#{msg['import.title']}</ui:define>
+
+    <ui:define name="content">
+        <h:form id="importForm" enctype="multipart/form-data">
+            <p:card>
+                <p>#{msg['import.intro']}</p>
+                <pre class="hr-code"><h:outputText id="header" value="#{importBean.header}"/>
+E-3001,Grace,Hopper,grace.hopper@example.com,Software Engineer,ENG,2024-03-01,85000,ACTIVE</pre>
+                <!-- Advanced (AJAX) p:fileUpload: drag and drop, type and size checked in the browser and on the server -->
+                <p:fileUpload id="upload" listener="#{importBean.upload}" mode="advanced" dragDrop="true"
+                              multiple="false" auto="true" update="result" chooseIcon="pi pi-file"
+                              label="#{msg['import.choose']}" accept=".csv,text/csv">
+                    <p:validateFile sizeLimit="1048576" allowTypes="/(\.|\/)(csv)$/"/>
+                </p:fileUpload>
+            </p:card>
+
+            <p:outputPanel id="result" styleClass="hr-mt">
+                <p:card rendered="#{not empty importBean.result}">
+                    <f:facet name="title">
+                        <h:outputFormat id="summary" value="#{msg['import.summary']}">
+                            <f:param value="#{importBean.result.imported}"/>
+                            <f:param value="#{importBean.result.fileName}"/>
+                        </h:outputFormat>
+                    </f:facet>
+                    <p:dataTable id="errors" value="#{importBean.result.errors}" var="err"
+                                 rendered="#{not empty importBean.result.errors}" size="small">
+                        <p:column headerText="#{msg['import.line']}" width="80">#{err.line}</p:column>
+                        <p:column headerText="#{msg['import.problem']}">#{err.message}</p:column>
+                    </p:dataTable>
+                    <f:facet name="footer">
+                        <p:button value="#{msg['menu.employees']}" outcome="employees" icon="pi pi-users"/>
+                    </f:facet>
+                </p:card>
+            </p:outputPanel>
+        </h:form>
+    </ui:define>
+</ui:composition>

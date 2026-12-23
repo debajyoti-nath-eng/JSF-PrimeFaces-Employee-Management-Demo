@@ -1,0 +1,227 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                xmlns:o="omnifaces"
+                xmlns:hr="jakarta.faces.composite/hr"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="title">#{msg['employees.title']}</ui:define>
+
+    <ui:define name="content">
+        <!-- OmniFaces: the enum's constants as #{EmployeeStatus.ACTIVE} etc. in EL -->
+        <o:importConstants type="com.example.hr.model.EmployeeStatus"/>
+
+        <h:form id="listForm">
+            <p:toolbar>
+                <p:toolbarGroup>
+                    <p:commandButton id="newButton" value="#{msg['action.new']}" icon="pi pi-plus"
+                                     actionListener="#{employeesBean.openNew}" process="@this"
+                                     update=":dialogForm:employeeDialog" oncomplete="PF('employeeDialog').show()">
+                        <p:resetInput target=":dialogForm:employeeDialog"/>
+                    </p:commandButton>
+                    <p:button value="#{msg['menu.onboarding']}" icon="pi pi-user-plus" styleClass="ui-button-outlined"
+                              outcome="onboarding"/>
+                </p:toolbarGroup>
+                <p:toolbarGroup align="right">
+                    <span class="hr-muted">#{msg['employees.export']}</span>
+                    <!-- p:dataExporter: CSV needs nothing, Excel needs Apache POI, PDF needs OpenPDF -->
+                    <p:commandButton id="exportCsv" value="CSV" icon="pi pi-file" ajax="false"
+                                     styleClass="ui-button-secondary">
+                        <p:dataExporter type="csv" target="employees" fileName="employees"/>
+                    </p:commandButton>
+                    <p:commandButton id="exportXlsx" value="Excel" icon="pi pi-file-excel" ajax="false"
+                                     styleClass="ui-button-success">
+                        <p:dataExporter type="xlsxstream" target="employees" fileName="employees"/>
+                    </p:commandButton>
+                    <p:commandButton id="exportPdf" value="PDF" icon="pi pi-file-pdf" ajax="false"
+                                     styleClass="ui-button-danger">
+                        <p:dataExporter type="pdf" target="employees" fileName="employees"/>
+                    </p:commandButton>
+                </p:toolbarGroup>
+            </p:toolbar>
+
+            <!--
+                Lazy p:dataTable: EmployeeLazyDataModel loads one page at a time; sorting (multi-column with
+                Ctrl/Cmd-click), column filters and the global filter run in the database.
+            -->
+            <p:dataTable id="employees" widgetVar="employeesTable" var="e" value="#{employeesBean.model}" lazy="true"
+                         paginator="true" rows="10" rowsPerPageTemplate="5,10,25,50"
+                         paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         currentPageReportTemplate="#{msg['table.report']}"
+                         sortMode="multiple" allowUnsorting="true" selectionMode="single"
+                         selection="#{employeesBean.selected}" rowKey="#{e.id}"
+                         emptyMessage="#{msg['table.empty']}" styleClass="hr-mt" size="small" stripedRows="true">
+
+                <f:facet name="header">
+                    <div class="hr-row">
+                        <span>#{msg['employees.header']}</span>
+                        <span class="hr-spacer"/>
+                        <p:inputText id="globalFilter" onkeyup="PF('employeesTable').filter()"
+                                     placeholder="#{msg['employees.search']}"/>
+                    </div>
+                </f:facet>
+
+                <!-- Double-click a row to edit it (PrimeFaces p:ajax on a table event) -->
+                <p:ajax event="rowDblselect" listener="#{employeesBean.onRowDoubleClick}"
+                        update=":dialogForm:employeeDialog" oncomplete="PF('employeeDialog').show()"/>
+
+                <p:column headerText="#{msg['employee.code']}" sortBy="#{e.code}" field="code" filterable="false" width="90">
+                    <h:link outcome="employee" value="#{e.code}"><f:param name="id" value="#{e.id}"/></h:link>
+                </p:column>
+                <p:column headerText="#{msg['employee.name']}" sortBy="#{e.lastName}" filterBy="#{e.lastName}"
+                          field="lastName" filterMatchMode="contains" exportValue="#{e.fullName}">
+                    <h:outputText value="#{e.fullName}"/>
+                </p:column>
+                <p:column headerText="#{msg['employee.email']}" sortBy="#{e.email}" field="email" filterable="false">
+                    <h:outputText value="#{e.email}"/>
+                </p:column>
+                <p:column headerText="#{msg['employee.jobTitle']}" sortBy="#{e.jobTitle}" filterBy="#{e.jobTitle}"
+                          field="jobTitle" filterMatchMode="contains">
+                    <h:outputText value="#{e.jobTitle}"/>
+                </p:column>
+                <p:column headerText="#{msg['employee.department']}" sortBy="#{e.department.name}"
+                          filterBy="#{e.department.id}" field="department.id" exportValue="#{e.department.name}">
+                    <f:facet name="filter">
+                        <p:selectOneMenu id="departmentFilter" onchange="PF('employeesTable').filter()">
+                            <f:selectItem itemLabel="#{msg['filter.all']}" itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{employeesBean.departments}" var="d" itemValue="#{d.id}"
+                                           itemLabel="#{d.name}"/>
+                        </p:selectOneMenu>
+                    </f:facet>
+                    <h:outputText value="#{e.department.name}"/>
+                </p:column>
+                <p:column headerText="#{msg['employee.hireDate']}" sortBy="#{e.hireDate}" field="hireDate" filterable="false" width="110">
+                    <h:outputText value="#{e.hireDate}">
+                        <f:convertDateTime type="localDate" dateStyle="medium"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="#{msg['employee.salary']}" sortBy="#{e.salary}" field="salary"
+                          filterable="false" styleClass="hr-num" width="110">
+                    <h:outputText value="#{e.salary}">
+                        <f:convertNumber type="currency" currencyCode="EUR" maxFractionDigits="0"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="#{msg['employee.status']}" sortBy="#{e.status}" filterBy="#{e.status}"
+                          field="status" width="130" exportValue="#{msg[e.status.messageKey]}">
+                    <f:facet name="filter">
+                        <p:selectOneMenu id="statusFilter" onchange="PF('employeesTable').filter()">
+                            <f:selectItem itemLabel="#{msg['filter.all']}" itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{employeesBean.statuses}" var="s" itemValue="#{s.name()}"
+                                           itemLabel="#{msg[s.messageKey]}"/>
+                        </p:selectOneMenu>
+                    </f:facet>
+                    <hr:statusTag status="#{e.status}"/>
+                </p:column>
+                <p:column exportable="false" width="100" styleClass="hr-actions">
+                    <p:commandButton id="editButton" icon="pi pi-pencil" title="#{msg['action.edit']}"
+                                     styleClass="rounded-button ui-button-text" process="@this"
+                                     actionListener="#{employeesBean.edit(e)}" update=":dialogForm:employeeDialog"
+                                     oncomplete="PF('employeeDialog').show()">
+                        <p:resetInput target=":dialogForm:employeeDialog"/>
+                    </p:commandButton>
+                    <p:commandButton id="deleteButton" icon="pi pi-trash" title="#{msg['action.delete']}"
+                                     styleClass="rounded-button ui-button-text ui-button-danger" process="@this"
+                                     actionListener="#{employeesBean.confirmDelete(e)}" update=":deleteForm"
+                                     oncomplete="PF('deleteDialog').show()"/>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+
+        <!-- Create / edit dialog. The form is outside the table's form so it only submits its own fields. -->
+        <h:form id="dialogForm">
+            <p:dialog id="employeeDialog" widgetVar="employeeDialog" modal="true" responsive="true" width="720"
+                      header="#{empty employeesBean.selected.id ? msg['employee.new'] : msg['employee.edit']}"
+                      closeOnEscape="true" showEffect="fade">
+                <p:outputPanel id="dialogContent">
+                    <h:panelGroup rendered="#{not empty employeesBean.selected}" layout="block" styleClass="hr-form">
+                        <hr:field id="codeField" label="#{msg['employee.code']}" for="code">
+                            <p:inputText id="code" value="#{employeesBean.selected.code}"
+                                         readonly="#{not empty employeesBean.selected.id}"/>
+                        </hr:field>
+                        <hr:field id="statusField" label="#{msg['employee.status']}" for="status">
+                            <p:selectOneMenu id="status" value="#{employeesBean.selected.status}">
+                                <f:selectItems value="#{employeesBean.statuses}" var="s" itemValue="#{s}"
+                                               itemLabel="#{msg[s.messageKey]}"/>
+                            </p:selectOneMenu>
+                        </hr:field>
+                        <hr:field id="firstNameField" label="#{msg['employee.firstName']}" for="firstName">
+                            <p:inputText id="firstName" value="#{employeesBean.selected.firstName}"/>
+                        </hr:field>
+                        <hr:field id="lastNameField" label="#{msg['employee.lastName']}" for="lastName">
+                            <p:inputText id="lastName" value="#{employeesBean.selected.lastName}"/>
+                        </hr:field>
+                        <hr:field id="emailField" label="#{msg['employee.email']}" for="email">
+                            <!-- Bean Validation (@Email) plus the custom uniqueEmail validator, checked on blur -->
+                            <p:inputText id="email" value="#{employeesBean.selected.email}">
+                                <f:validator validatorId="uniqueEmail"/>
+                                <f:attribute name="employeeId" value="#{employeesBean.selected.id}"/>
+                                <p:ajax event="blur" update="@parent"/>
+                            </p:inputText>
+                        </hr:field>
+                        <hr:field id="phoneField" label="#{msg['employee.phone']}" for="phone">
+                            <p:inputText id="phone" value="#{employeesBean.selected.phone}"
+                                         converter="phoneNumberConverter" placeholder="+44 20 7946 0100"/>
+                        </hr:field>
+                        <hr:field id="jobTitleField" label="#{msg['employee.jobTitle']}" for="jobTitle">
+                            <p:inputText id="jobTitle" value="#{employeesBean.selected.jobTitle}"/>
+                        </hr:field>
+                        <hr:field id="departmentField" label="#{msg['employee.department']}" for="department">
+                            <!-- DepartmentConverter is found by type (forClass), no converter attribute needed -->
+                            <p:selectOneMenu id="department" value="#{employeesBean.selected.department}">
+                                <f:selectItem itemLabel="#{msg['select.choose']}" noSelectionOption="true"/>
+                                <f:selectItems value="#{employeesBean.departments}" var="d" itemValue="#{d}"
+                                               itemLabel="#{d.name}"/>
+                            </p:selectOneMenu>
+                        </hr:field>
+                        <hr:field id="hireDateField" label="#{msg['employee.hireDate']}" for="hireDate">
+                            <p:datePicker id="hireDate" value="#{employeesBean.selected.hireDate}" showIcon="true"
+                                          maxdate="#{employeesBean.today}" pattern="yyyy-MM-dd" monthNavigator="true"
+                                          yearNavigator="true" locale="#{localeBean.locale}"/>
+                        </hr:field>
+                        <hr:field id="salaryField" label="#{msg['employee.salary']}" for="salary">
+                            <p:inputNumber id="salary" value="#{employeesBean.selected.salary}" symbol=" €"
+                                           symbolPosition="s" decimalPlaces="2" minValue="0"/>
+                        </hr:field>
+                        <hr:field id="managerField" label="#{msg['employee.manager']}" for="manager" wide="true">
+                            <p:autoComplete id="manager" value="#{employeesBean.selected.manager}"
+                                            completeMethod="#{employeesBean.completeManager}" var="m" itemValue="#{m}"
+                                            itemLabel="#{m.fullName}" converter="employeeConverter"
+                                            forceSelection="true" dropdown="true" emptyMessage="#{msg['table.empty']}"/>
+                        </hr:field>
+                    </h:panelGroup>
+                </p:outputPanel>
+
+                <f:facet name="footer">
+                    <p:commandButton id="saveButton" value="#{msg['action.save']}" icon="pi pi-check"
+                                     actionListener="#{employeesBean.save}" process="dialogContent @this"
+                                     update="dialogContent :listForm:employees"
+                                     oncomplete="if (!args.validationFailed) PF('employeeDialog').hide()"/>
+                    <p:commandButton value="#{msg['action.cancel']}" icon="pi pi-times" type="button"
+                                     styleClass="ui-button-secondary" onclick="PF('employeeDialog').hide()"/>
+                </f:facet>
+            </p:dialog>
+        </h:form>
+
+        <h:form id="deleteForm">
+            <p:dialog id="deleteDialog" widgetVar="deleteDialog" modal="true" header="#{msg['action.delete']}"
+                      width="420">
+                <p>
+                    <i class="pi pi-exclamation-triangle" style="color: #ef4444"/>
+                    <h:outputFormat value="#{msg['employee.deleteConfirm']}">
+                        <f:param value="#{employeesBean.selected.fullName}"/>
+                    </h:outputFormat>
+                </p>
+                <f:facet name="footer">
+                    <p:commandButton id="confirmDelete" value="#{msg['action.delete']}" icon="pi pi-trash"
+                                     styleClass="ui-button-danger" actionListener="#{employeesBean.delete}"
+                                     process="@this" update=":listForm:employees"
+                                     oncomplete="PF('deleteDialog').hide()"/>
+                    <p:commandButton value="#{msg['action.cancel']}" type="button" styleClass="ui-button-secondary"
+                                     onclick="PF('deleteDialog').hide()"/>
+                </f:facet>
+            </p:dialog>
+        </h:form>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,10 @@
+<!-- Included with <ui:include src="steps.xhtml"><ui:param name="step" value="0"/></ui:include> -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces">
+    <p:steps activeIndex="#{step}" styleClass="hr-steps" readonly="true">
+        <p:menuitem value="#{msg['onboarding.step.person']}"/>
+        <p:menuitem value="#{msg['onboarding.step.job']}"/>
+        <p:menuitem value="#{msg['onboarding.step.review']}"/>
+    </p:steps>
+</ui:composition>

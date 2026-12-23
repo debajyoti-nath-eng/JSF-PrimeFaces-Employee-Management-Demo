@@ -1,0 +1,54 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                xmlns:hr="jakarta.faces.composite/hr"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <!-- Step 2 of the "onboarding" flow -->
+    <ui:define name="title">#{msg['onboarding.title']}</ui:define>
+
+    <ui:define name="content">
+        <ui:include src="steps.xhtml"><ui:param name="step" value="1"/></ui:include>
+        <h:form id="jobForm">
+            <p:card>
+                <div class="hr-form">
+                    <hr:field id="departmentField" label="#{msg['employee.department']}" for="department">
+                        <p:selectOneMenu id="department" value="#{onboardingBean.draft.department}">
+                            <f:selectItem itemLabel="#{msg['select.choose']}" noSelectionOption="true"/>
+                            <f:selectItems value="#{onboardingBean.departments}" var="d" itemValue="#{d}"
+                                           itemLabel="#{d.name}"/>
+                        </p:selectOneMenu>
+                    </hr:field>
+                    <hr:field id="jobTitleField" label="#{msg['employee.jobTitle']}" for="jobTitle">
+                        <p:inputText id="jobTitle" value="#{onboardingBean.draft.jobTitle}"/>
+                    </hr:field>
+                    <hr:field id="hireDateField" label="#{msg['employee.hireDate']}" for="hireDate">
+                        <p:datePicker id="hireDate" value="#{onboardingBean.draft.hireDate}" showIcon="true"
+                                      pattern="yyyy-MM-dd" locale="#{localeBean.locale}"/>
+                    </hr:field>
+                    <hr:field id="salaryField" label="#{msg['employee.salary']}" for="salary">
+                        <p:inputNumber id="salary" value="#{onboardingBean.draft.salary}" symbol=" €"
+                                       symbolPosition="s" decimalPlaces="2" minValue="0"/>
+                    </hr:field>
+                    <hr:field id="managerField" label="#{msg['employee.manager']}" for="manager" wide="true">
+                        <p:autoComplete id="manager" value="#{onboardingBean.draft.manager}"
+                                        completeMethod="#{onboardingBean.completeManager}" var="m" itemValue="#{m}"
+                                        itemLabel="#{m.fullName}" converter="employeeConverter" forceSelection="true"
+                                        dropdown="true"/>
+                    </hr:field>
+                </div>
+                <f:facet name="footer">
+                    <div class="hr-row">
+                        <p:commandButton id="back" value="#{msg['action.back']}" action="onboarding" immediate="true"
+                                         ajax="false" styleClass="ui-button-secondary" icon="pi pi-arrow-left"/>
+                        <span class="hr-spacer"/>
+                        <p:commandButton id="next" value="#{msg['action.next']}" action="review" ajax="false"
+                                         icon="pi pi-arrow-right" iconPos="right"/>
+                    </div>
+                </f:facet>
+            </p:card>
+        </h:form>
+    </ui:define>
+</ui:composition>

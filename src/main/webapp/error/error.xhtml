@@ -1,0 +1,17 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">#{msg['error.title']}</ui:define>
+    <ui:define name="content">
+        <div class="hr-error-page">
+            <i class="pi pi-times-circle" aria-hidden="true"/>
+            <p>#{msg['error.text']}</p>
+            <h:panelGroup rendered="#{not empty requestScope.errorId or not empty param.id}">
+                <p class="hr-muted">#{msg['error.id']} <code id="errorId">#{empty requestScope.errorId ? param.id : requestScope.errorId}</code></p>
+            </h:panelGroup>
+            <p:button value="#{msg['menu.dashboard']}" outcome="/dashboard" icon="pi pi-home"/>
+        </div>
+    </ui:define>
+</ui:composition>

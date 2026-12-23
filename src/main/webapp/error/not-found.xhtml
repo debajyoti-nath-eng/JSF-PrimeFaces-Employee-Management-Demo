@@ -1,0 +1,13 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">#{msg['error.notFound.title']}</ui:define>
+    <ui:define name="content">
+        <div class="hr-error-page">
+            <i class="pi pi-search" aria-hidden="true"/>
+            <p id="notFoundText">#{msg['error.notFound.text']}</p>
+            <p:button value="#{msg['menu.employees']}" outcome="/employees" icon="pi pi-users"/>
+        </div>
+    </ui:define>
+</ui:composition>

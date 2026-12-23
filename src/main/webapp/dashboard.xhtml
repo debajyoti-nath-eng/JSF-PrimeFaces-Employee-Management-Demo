@@ -1,0 +1,83 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                xmlns:hr="jakarta.faces.composite/hr"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <!-- ?notice=flowNotActive is set by HrExceptionHandler (a flow page opened outside its flow) -->
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewParam name="notice" value="#{dashboardBean.notice}"/>
+            <f:viewAction action="#{dashboardBean.showNotice}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="title">#{msg['dashboard.title']}</ui:define>
+
+    <ui:define name="content">
+        <!-- Composite components (resources/hr/statCard.xhtml) -->
+        <div class="hr-grid hr-grid-4">
+            <hr:statCard id="headcount" label="#{msg['dashboard.headcount']}" value="#{dashboardBean.headcount}"
+                         icon="pi-users"/>
+            <hr:statCard id="departments" label="#{msg['dashboard.departments']}"
+                         value="#{dashboardBean.departmentCount}" icon="pi-sitemap" color="teal"/>
+            <hr:statCard id="onLeave" label="#{msg['dashboard.onLeave']}" value="#{dashboardBean.onLeave}"
+                         icon="pi-calendar-minus" color="amber"/>
+            <hr:statCard id="avgSalary" label="#{msg['dashboard.avgSalary']}" icon="pi-wallet" color="violet"
+                         value="#{dashboardBean.averageSalaryText}">
+                <f:facet name="footer"><small class="hr-muted">#{msg['dashboard.avgSalary.hint']}</small></f:facet>
+            </hr:statCard>
+        </div>
+
+        <h:form id="searchForm" styleClass="hr-mt">
+            <p:card>
+                <div class="hr-row">
+                    <p:outputLabel for="quickSearch" value="#{msg['dashboard.quickSearch']}"/>
+                    <!-- p:autoComplete with a custom converter; p:ajax itemSelect opens the employee -->
+                    <p:autoComplete id="quickSearch" value="#{dashboardBean.quickSearch}"
+                                    completeMethod="#{dashboardBean.complete}" var="e" itemValue="#{e}"
+                                    itemLabel="#{e.fullName}" converter="employeeConverter" forceSelection="true"
+                                    minQueryLength="2" queryDelay="250" placeholder="#{msg['dashboard.quickSearch.hint']}"
+                                    size="40">
+                        <p:ajax event="itemSelect" listener="#{dashboardBean.onSelect}"/>
+                        <p:column>#{e.fullName}</p:column>
+                        <p:column><span class="hr-muted">#{e.jobTitle} · #{e.department.code}</span></p:column>
+                    </p:autoComplete>
+                </div>
+            </p:card>
+        </h:form>
+
+        <!-- Chart.js charts: the JSON is built in DashboardBean with chartjs-java-model -->
+        <div class="hr-grid hr-grid-2 hr-mt">
+            <p:card title="#{msg['dashboard.chart.headcount']}">
+                <div class="hr-chart"><p:chart id="headcountChart" value="#{dashboardBean.headcountChart}"
+                                               ariaLabel="#{msg['dashboard.chart.headcount']}"/></div>
+            </p:card>
+            <p:card title="#{msg['dashboard.chart.status']}">
+                <div class="hr-chart"><p:chart id="statusChart" value="#{dashboardBean.statusChart}"
+                                               ariaLabel="#{msg['dashboard.chart.status']}"/></div>
+            </p:card>
+        </div>
+        <div class="hr-grid hr-grid-3 hr-mt">
+            <p:card title="#{msg['dashboard.chart.hires']}">
+                <div class="hr-chart"><p:chart id="hiresChart" value="#{dashboardBean.hiresChart}"
+                                               ariaLabel="#{msg['dashboard.chart.hires']}"/></div>
+            </p:card>
+            <p:card title="#{msg['dashboard.recent']}">
+                <p:dataList id="recent" value="#{dashboardBean.recentHires}" var="e" type="definition">
+                    <h:link outcome="employee" value="#{e.fullName}">
+                        <f:param name="id" value="#{e.id}"/>
+                    </h:link>
+                    <f:facet name="description">
+                        #{e.jobTitle} ·
+                        <h:outputText value="#{e.hireDate}">
+                            <f:convertDateTime type="localDate" dateStyle="medium"/>
+                        </h:outputText>
+                    </f:facet>
+                </p:dataList>
+            </p:card>
+        </div>
+    </ui:define>
+</ui:composition>

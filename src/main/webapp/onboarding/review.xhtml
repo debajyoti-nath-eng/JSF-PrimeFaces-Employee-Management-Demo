@@ -1,0 +1,51 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <!-- Step 3 of the "onboarding" flow: confirm, then OnboardingBean.finish() returns "done" -->
+    <ui:define name="title">#{msg['onboarding.title']}</ui:define>
+
+    <ui:define name="content">
+        <ui:include src="steps.xhtml"><ui:param name="step" value="2"/></ui:include>
+        <h:form id="reviewForm">
+            <p:card title="#{onboardingBean.draft.fullName}">
+                <h:panelGrid id="summary" columns="2" styleClass="hr-dl" columnClasses="hr-muted,">
+                    <h:outputText value="#{msg['employee.code']}"/>
+                    <h:outputText value="#{onboardingBean.draft.code}"/>
+                    <h:outputText value="#{msg['employee.email']}"/>
+                    <h:outputText value="#{onboardingBean.draft.email}"/>
+                    <h:outputText value="#{msg['employee.phone']}"/>
+                    <h:outputText value="#{onboardingBean.draft.phone}"/>
+                    <h:outputText value="#{msg['employee.department']}"/>
+                    <h:outputText value="#{onboardingBean.draft.department.name}"/>
+                    <h:outputText value="#{msg['employee.jobTitle']}"/>
+                    <h:outputText value="#{onboardingBean.draft.jobTitle}"/>
+                    <h:outputText value="#{msg['employee.hireDate']}"/>
+                    <h:outputText value="#{onboardingBean.draft.hireDate}">
+                        <f:convertDateTime type="localDate" dateStyle="long"/>
+                    </h:outputText>
+                    <h:outputText value="#{msg['employee.salary']}"/>
+                    <h:outputText value="#{onboardingBean.draft.salary}">
+                        <f:convertNumber type="currency" currencyCode="EUR"/>
+                    </h:outputText>
+                    <h:outputText value="#{msg['employee.manager']}"/>
+                    <h:outputText value="#{empty onboardingBean.draft.manager ? '—' : onboardingBean.draft.manager.fullName}"/>
+                </h:panelGrid>
+                <f:facet name="footer">
+                    <div class="hr-row">
+                        <p:commandButton id="back" value="#{msg['action.back']}" action="job" ajax="false"
+                                         styleClass="ui-button-secondary" icon="pi pi-arrow-left"/>
+                        <p:commandButton id="cancel" value="#{msg['action.cancel']}" action="cancel" ajax="false"
+                                         styleClass="ui-button-secondary" icon="pi pi-times"/>
+                        <span class="hr-spacer"/>
+                        <p:commandButton id="finish" value="#{msg['onboarding.finish']}" action="#{onboardingBean.finish}"
+                                         ajax="false" icon="pi pi-check" styleClass="ui-button-success"/>
+                    </div>
+                </f:facet>
+            </p:card>
+        </h:form>
+    </ui:define>
+</ui:composition>

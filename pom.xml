@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example</groupId>
+    <artifactId>jsf-primefaces-employee-management</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>war</packaging>
+
+    <name>JSF PrimeFaces Employee Management Demo</name>
+    <description>
+        Employee management web application built with Jakarta Faces 4.1 (Mojarra), PrimeFaces 16, OmniFaces 5,
+        CDI 4.1 (Weld), Bean Validation 3.1 (Hibernate Validator), Jakarta Persistence 3.2 / Hibernate ORM 7 and
+        H2 (PostgreSQL optional), running on embedded Jetty 12 (Jakarta EE 11).
+    </description>
+
+    <licenses>
+        <license>
+            <name>MIT License</name>
+            <url>https://opensource.org/licenses/MIT</url>
+        </license>
+    </licenses>
+
+    <properties>
+        <java.version>21</java.version>
+        <maven.compiler.release>${java.version}</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+        <!-- Jakarta Faces stack -->
+        <mojarra.version>4.1.24</mojarra.version>
+        <primefaces.version>16.0.5</primefaces.version>
+        <omnifaces.version>5.5.9</omnifaces.version>
+        <weld.version>6.0.5.Final</weld.version>
+        <hibernate-validator.version>9.1.6.Final</hibernate-validator.version>
+        <jakarta.servlet.version>6.1.0</jakarta.servlet.version>
+
+        <!-- Persistence -->
+        <hibernate.version>7.4.18.Final</hibernate.version>
+        <h2.version>2.6.260</h2.version>
+        <postgresql.version>42.7.15</postgresql.version>
+
+        <!-- p:dataExporter (Excel and PDF) and p:chart -->
+        <poi.version>5.5.1</poi.version>
+        <openpdf.version>2.4.1</openpdf.version>
+        <chartjs-java-model.version>3.1.0</chartjs-java-model.version>
+
+        <log4j.version>2.26.1</log4j.version>
+
+        <!-- Tests -->
+        <junit.version>6.1.3</junit.version>
+        <htmlunit.version>5.10.0</htmlunit.version>
+        <expressly.version>6.0.0</expressly.version>
+
+        <!-- Plugins -->
+        <jetty.version>12.1.16</jetty.version>
+        <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+        <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
+        <maven-failsafe-plugin.version>3.7.0</maven-failsafe-plugin.version>
+        <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
+        <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
+
+        <!-- Runtime switches: mvn jetty:run -Djetty.port=8090 -Dhr.db=postgres -->
+        <jetty.port>8081</jetty.port>
+        <it.port>18082</it.port>
+        <it.stopPort>18997</it.stopPort>
+        <hr.db>h2</hr.db>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>${junit.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <!-- Servlet API: supplied by Jetty -->
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <version>${jakarta.servlet.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Jakarta Faces 4.1: Eclipse Mojarra (API + implementation in one jar) -->
+        <dependency>
+            <groupId>org.glassfish</groupId>
+            <artifactId>jakarta.faces</artifactId>
+            <version>${mojarra.version}</version>
+        </dependency>
+        <!-- CDI 4.1: Weld for servlet containers (bundles the CDI, interceptor and inject APIs) -->
+        <dependency>
+            <groupId>org.jboss.weld.servlet</groupId>
+            <artifactId>weld-servlet-core</artifactId>
+            <version>${weld.version}</version>
+        </dependency>
+        <!-- Bean Validation 3.1: Hibernate Validator -->
+        <dependency>
+            <groupId>org.hibernate.validator</groupId>
+            <artifactId>hibernate-validator</artifactId>
+            <version>${hibernate-validator.version}</version>
+        </dependency>
+
+        <!-- UI component library and utilities -->
+        <dependency>
+            <groupId>org.primefaces</groupId>
+            <artifactId>primefaces</artifactId>
+            <version>${primefaces.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.omnifaces</groupId>
+            <artifactId>omnifaces</artifactId>
+            <version>${omnifaces.version}</version>
+        </dependency>
+        <!-- Builds the Chart.js configuration that p:chart renders -->
+        <dependency>
+            <groupId>software.xdev</groupId>
+            <artifactId>chartjs-java-model</artifactId>
+            <version>${chartjs-java-model.version}</version>
+        </dependency>
+        <!-- p:dataExporter type="xlsxstream" and type="pdf" -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>${poi.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>${openpdf.version}</version>
+        </dependency>
+
+        <!-- Persistence: Jakarta Persistence 3.2 via Hibernate ORM 7 -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>${hibernate.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <version>${h2.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>${postgresql.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Logging: Jetty (SLF4J), Hibernate (JBoss Logging) and POI (Log4j API) end up in Log4j 2;
+             Mojarra and Weld log through java.util.logging -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-core</artifactId>
+            <version>${log4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-slf4j2-impl</artifactId>
+            <version>${log4j.version}</version>
+        </dependency>
+
+        <!-- Tests -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Jakarta Expression Language 6.0 for Hibernate Validator messages in unit tests (Jetty supplies one at runtime) -->
+        <dependency>
+            <groupId>org.glassfish.expressly</groupId>
+            <artifactId>expressly</artifactId>
+            <version>${expressly.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.htmlunit</groupId>
+            <artifactId>htmlunit</artifactId>
+            <version>${htmlunit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>jsf-primefaces-employees</finalName>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-resources-plugin</artifactId>
+                    <version>${maven-resources-plugin.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven-compiler-plugin.version}</version>
+                <configuration>
+                    <release>${java.version}</release>
+                    <compilerArgs>
+                        <arg>-Xlint:all,-processing,-serial</arg>
+                        <arg>-parameters</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven-surefire-plugin.version}</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>${maven-war-plugin.version}</version>
+            </plugin>
+
+            <!-- Embedded Jetty 12.1 (Jakarta EE 11 environment): mvn jetty:run -->
+            <plugin>
+                <groupId>org.eclipse.jetty.ee11</groupId>
+                <artifactId>jetty-ee11-maven-plugin</artifactId>
+                <version>${jetty.version}</version>
+                <configuration>
+                    <webApp>
+                        <contextPath>/</contextPath>
+                    </webApp>
+                    <httpConnector>
+                        <port>${jetty.port}</port>
+                    </httpConnector>
+                    <systemProperties>
+                        <hr.db>${hr.db}</hr.db>
+                    </systemProperties>
+                    <scan>0</scan>
+                    <stopKey>stop-hr</stopKey>
+                    <stopPort>18996</stopPort>
+                </configuration>
+                <executions>
+                    <!-- mvn verify starts the app on ${it.port} and runs the *IT browser tests against it -->
+                    <execution>
+                        <id>start-jetty</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>start</goal>
+                        </goals>
+                        <configuration>
+                            <httpConnector>
+                                <port>${it.port}</port>
+                            </httpConnector>
+                            <stopPort>${it.stopPort}</stopPort>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>stop-jetty</id>
+                        <phase>post-integration-test</phase>
+                        <goals>
+                            <goal>stop</goal>
+                        </goals>
+                        <configuration>
+                            <stopPort>${it.stopPort}</stopPort>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>${maven-failsafe-plugin.version}</version>
+                <configuration>
+                    <systemPropertyVariables>
+                        <it.baseUrl>http://localhost:${it.port}</it.baseUrl>
+                    </systemPropertyVariables>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!-- mvn -Ppostgres jetty:run : run against PostgreSQL (connection from HR_DB_* environment variables) -->
+        <profile>
+            <id>postgres</id>
+            <properties>
+                <hr.db>postgres</hr.db>
+            </properties>
+        </profile>
+    </profiles>
+</project>

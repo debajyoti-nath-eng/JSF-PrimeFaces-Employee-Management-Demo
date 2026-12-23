@@ -1,0 +1,7 @@
+code,firstName,lastName,email,jobTitle,department,hireDate,salary,status
+E-2001,Alan,Turing,alan.turing@example.com,Senior Software Engineer,ENG,2023-06-23,98000,ACTIVE
+E-2002,Katherine,Johnson,katherine.johnson@example.com,Financial Analyst,FIN,2024-08-26,71000,ACTIVE
+E-2003,Margaret,Hamilton,margaret.hamilton@example.com,Engineering Manager,ENG,2022-08-17,115000,ON_LEAVE
+E-2004,Linus,Nobody,not-an-email,Support Engineer,SUP,2025-01-10,48000,ACTIVE
+X-2005,Barbara,Liskov,barbara.liskov@example.com,QA Engineer,XYZ,2025-02-03,62000,ACTIVE
+E-2006,Tim,Berners-Lee,tim.bl@example.com,Content Writer,MKT,2031-01-01,55000,ACTIVE

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Faces Flow "onboarding": the folder name is the flow id, and onboarding.xhtml (same name) is the start node.
+    Pages inside the folder navigate to each other by name (implicit navigation); the flow ends through a
+    flow-return node, which also destroys the @FlowScoped OnboardingBean.
+-->
+<faces-config xmlns="https://jakarta.ee/xml/ns/jakartaee"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-facesconfig_4_1.xsd"
+              version="4.1">
+    <flow-definition id="onboarding">
+        <start-node>onboarding</start-node>
+
+        <view id="onboarding">
+            <vdl-document>/onboarding/onboarding.xhtml</vdl-document>
+        </view>
+        <view id="job">
+            <vdl-document>/onboarding/job.xhtml</vdl-document>
+        </view>
+        <view id="review">
+            <vdl-document>/onboarding/review.xhtml</vdl-document>
+        </view>
+
+        <!-- OnboardingBean.finish() returns "done" -->
+        <flow-return id="done">
+            <from-outcome>employees</from-outcome>
+        </flow-return>
+        <!-- the "Cancel" buttons -->
+        <flow-return id="cancel">
+            <from-outcome>home</from-outcome>
+        </flow-return>
+    </flow-definition>
+</faces-config>

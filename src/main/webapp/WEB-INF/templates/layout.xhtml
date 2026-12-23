@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!--
+    Facelets master template. Pages use <ui:composition template="/WEB-INF/templates/layout.xhtml"> and fill the
+    "title" and "content" slots (ui:define); "head" is optional. The menu, language switch and growl are here once.
+-->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="primefaces"
+      xmlns:o="omnifaces"
+      lang="#{localeBean.language}">
+<f:view locale="#{localeBean.locale}" contentType="text/html" encoding="UTF-8">
+    <!-- f:metadata (view parameters, view actions) must sit directly in f:view -->
+    <ui:insert name="metadata"/>
+    <h:head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title><ui:insert name="title">#{msg['app.title']}</ui:insert> · #{msg['app.name']}</title>
+        <h:outputStylesheet name="css/app.css"/>
+        <ui:insert name="head"/>
+    </h:head>
+    <h:body styleClass="hr">
+        <header class="hr-header">
+            <h:form id="menuForm">
+                <p:menubar id="menubar">
+                    <p:menuitem value="#{msg['menu.dashboard']}" outcome="/dashboard" icon="pi pi-chart-bar"/>
+                    <p:menuitem value="#{msg['menu.employees']}" outcome="/employees" icon="pi pi-users"/>
+                    <p:menuitem value="#{msg['menu.departments']}" outcome="/departments" icon="pi pi-sitemap"/>
+                    <p:menuitem value="#{msg['menu.onboarding']}" action="onboarding" icon="pi pi-user-plus" ajax="false"/>
+                    <p:menuitem value="#{msg['menu.import']}" outcome="/admin/import" icon="pi pi-upload"/>
+                    <f:facet name="options">
+                        <span class="hr-lang">
+                            <p:outputLabel for="language" value="#{msg['menu.language']}" styleClass="hr-lang-label"/>
+                            <h:selectOneMenu id="language" value="#{localeBean.language}" styleClass="hr-lang-select">
+                                <f:selectItems value="#{localeBean.supported}" var="l"
+                                               itemValue="#{l.language}" itemLabel="#{localeBean.displayName(l)}"/>
+                                <!-- f:ajax (standard Faces AJAX): post the new language, then reload the page -->
+                                <f:ajax listener="#{localeBean.changed}"/>
+                            </h:selectOneMenu>
+                        </span>
+                    </f:facet>
+                </p:menubar>
+            </h:form>
+        </header>
+
+        <!-- One growl for the whole application; autoUpdate shows messages from every AJAX request.
+             globalOnly: field messages are shown next to their fields, not repeated here. -->
+        <p:growl id="growl" showDetail="false" life="5000" globalOnly="true">
+            <p:autoUpdate/>
+        </p:growl>
+        <p:ajaxStatus styleClass="hr-ajax-status">
+            <f:facet name="start"><i class="pi pi-spin pi-spinner" aria-label="#{msg['app.loading']}"/></f:facet>
+            <f:facet name="complete"><h:outputText value=""/></f:facet>
+        </p:ajaxStatus>
+        <!-- OmniFaces: give every invalid input (and its label) the "error" style class after validation -->
+        <o:highlight styleClass="ui-state-error"/>
+
+        <main class="hr-main">
+            <h1 class="hr-title"><ui:insert name="title">#{msg['app.title']}</ui:insert></h1>
+            <ui:insert name="content"/>
+        </main>
+
+        <footer class="hr-footer">
+            #{msg['app.footer']}
+        </footer>
+    </h:body>
+</f:view>
+</html>

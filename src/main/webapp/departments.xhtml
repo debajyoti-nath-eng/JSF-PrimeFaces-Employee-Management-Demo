@@ -1,0 +1,98 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="title">#{msg['departments.title']}</ui:define>
+
+    <!--
+        This page uses only standard Faces components (h:*) and standard AJAX (f:ajax), to show that
+        PrimeFaces is optional; the request-scoped DepartmentsBean keeps no state between requests.
+    -->
+    <ui:define name="content">
+        <h:form id="departmentForm">
+            <p:card title="#{msg['department.new']}">
+                <div class="hr-form-inline">
+                    <div class="hr-field">
+                        <h:outputLabel for="code" value="#{msg['department.code']}"/>
+                        <!-- f:ajax on blur validates the field (Bean Validation @Pattern) and shows its message -->
+                        <h:inputText id="code" label="#{msg['department.code']}" value="#{departmentsBean.newDepartment.code}" size="6"
+                                     styleClass="ui-inputfield ui-inputtext ui-widget ui-state-default ui-corner-all">
+                            <f:ajax event="blur" render="codeMessage"/>
+                        </h:inputText>
+                        <h:message id="codeMessage" for="code" styleClass="ui-message-error"/>
+                    </div>
+                    <div class="hr-field">
+                        <h:outputLabel for="name" value="#{msg['department.name']}"/>
+                        <h:inputText id="name" label="#{msg['department.name']}" value="#{departmentsBean.newDepartment.name}" size="28"
+                                     styleClass="ui-inputfield ui-inputtext ui-widget ui-state-default ui-corner-all">
+                            <f:validateLength minimum="3"/>
+                        </h:inputText>
+                        <h:message for="name" styleClass="ui-message-error"/>
+                    </div>
+                    <div class="hr-field">
+                        <h:outputLabel for="location" value="#{msg['department.location']}"/>
+                        <h:inputText id="location" label="#{msg['department.location']}" value="#{departmentsBean.newDepartment.location}" size="20"
+                                     styleClass="ui-inputfield ui-inputtext ui-widget ui-state-default ui-corner-all"/>
+                    </div>
+                    <div class="hr-field">
+                        <span>&#160;</span>
+                        <h:commandButton id="add" value="#{msg['action.add']}" action="#{departmentsBean.create}"
+                                         styleClass="hr-plain-button"/>
+                    </div>
+                </div>
+            </p:card>
+        </h:form>
+
+        <h:form id="tableForm" styleClass="hr-mt">
+            <h:dataTable id="departments" value="#{departmentsBean.stats}" var="d" styleClass="hr-table"
+                         columnClasses=",,hr-num,hr-num,">
+                <h:column>
+                    <f:facet name="header">#{msg['department.code']}</f:facet>
+                    #{d.code}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">#{msg['department.name']}</f:facet>
+                    #{d.name}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">#{msg['dashboard.headcount']}</f:facet>
+                    #{d.headcount}
+                </h:column>
+                <h:column>
+                    <f:facet name="header">#{msg['dashboard.avgSalary']}</f:facet>
+                    <h:outputText value="#{d.averageSalary}">
+                        <f:convertNumber type="currency" currencyCode="EUR" maxFractionDigits="0"/>
+                    </h:outputText>
+                </h:column>
+                <h:column>
+                    <f:facet name="header">&#160;</f:facet>
+                    <h:commandButton value="#{msg['action.delete']}" action="#{departmentsBean.delete(d.departmentId)}"
+                                     styleClass="hr-plain-button hr-plain-danger">
+                        <f:ajax render="@form"/>
+                    </h:commandButton>
+                </h:column>
+            </h:dataTable>
+        </h:form>
+
+        <h:form id="browseForm" styleClass="hr-mt">
+            <p:card title="#{msg['departments.browse']}">
+                <h:outputLabel for="browse" value="#{msg['employee.department']} "/>
+                <h:selectOneMenu id="browse" value="#{departmentsBean.browseId}" styleClass="hr-lang-select">
+                    <f:selectItem itemLabel="#{msg['select.choose']}" noSelectionOption="true"/>
+                    <f:selectItems value="#{departmentsBean.stats}" var="d" itemValue="#{d.departmentId}"
+                                   itemLabel="#{d.name}"/>
+                    <!-- standard f:ajax: change event, then re-render only the list below -->
+                    <f:ajax render="browseList"/>
+                </h:selectOneMenu>
+                <h:panelGroup id="browseList" layout="block" styleClass="hr-mt">
+                    <ui:repeat value="#{departmentsBean.browseEmployees}" var="e">
+                        <p:chip label="#{e.fullName}" icon="pi pi-user" styleClass="hr-chip"/>
+                    </ui:repeat>
+                </h:panelGroup>
+            </p:card>
+        </h:form>
+    </ui:define>
+</ui:composition>

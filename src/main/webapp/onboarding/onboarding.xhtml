@@ -1,0 +1,49 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                xmlns:hr="jakarta.faces.composite/hr"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <!-- Start node of the "onboarding" Faces Flow: step 1 of 3 -->
+    <ui:define name="title">#{msg['onboarding.title']}</ui:define>
+
+    <ui:define name="content">
+        <ui:include src="steps.xhtml"><ui:param name="step" value="0"/></ui:include>
+        <h:form id="personForm">
+            <p:card>
+                <div class="hr-form">
+                    <hr:field id="codeField" label="#{msg['employee.code']}" for="code">
+                        <p:inputText id="code" value="#{onboardingBean.draft.code}" readonly="true"/>
+                    </hr:field>
+                    <hr:field id="emailField" label="#{msg['employee.email']}" for="email">
+                        <p:inputText id="email" value="#{onboardingBean.draft.email}">
+                            <f:validator validatorId="uniqueEmail"/>
+                        </p:inputText>
+                    </hr:field>
+                    <hr:field id="firstNameField" label="#{msg['employee.firstName']}" for="firstName">
+                        <p:inputText id="firstName" value="#{onboardingBean.draft.firstName}"/>
+                    </hr:field>
+                    <hr:field id="lastNameField" label="#{msg['employee.lastName']}" for="lastName">
+                        <p:inputText id="lastName" value="#{onboardingBean.draft.lastName}"/>
+                    </hr:field>
+                    <hr:field id="phoneField" label="#{msg['employee.phone']}" for="phone">
+                        <p:inputText id="phone" value="#{onboardingBean.draft.phone}" converter="phoneNumberConverter"/>
+                    </hr:field>
+                </div>
+                <f:facet name="footer">
+                    <div class="hr-row">
+                        <!-- leaves the flow through its "cancel" return node; immediate skips validation -->
+                        <p:commandButton id="cancel" value="#{msg['action.cancel']}" action="cancel" immediate="true"
+                                         ajax="false" styleClass="ui-button-secondary" icon="pi pi-times"/>
+                        <span class="hr-spacer"/>
+                        <!-- implicit navigation to the flow's "job" node -->
+                        <p:commandButton id="next" value="#{msg['action.next']}" action="job" ajax="false"
+                                         icon="pi pi-arrow-right" iconPos="right"/>
+                    </div>
+                </f:facet>
+            </p:card>
+        </h:form>
+    </ui:define>
+</ui:composition>

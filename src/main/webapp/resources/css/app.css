@@ -1,0 +1,77 @@
+/* Layout and small helpers. Components are styled by the PrimeFaces Saga theme; PrimeIcons come with PrimeFaces. */
+body.hr {
+    margin: 0;
+    font-family: var(--font-family, system-ui, sans-serif);
+    background: #f5f7fa;
+    color: #1f2937;
+}
+.hr-header { position: sticky; top: 0; z-index: 900; }
+.hr-header .ui-menubar { border-radius: 0; border-width: 0 0 1px 0; padding: .4rem 1rem; }
+.hr-lang { display: inline-flex; align-items: center; gap: .4rem; }
+.hr-lang-select { padding: .3rem .4rem; border: 1px solid #ced4da; border-radius: 6px; background: #fff; }
+.hr-main { max-width: 1280px; margin: 0 auto; padding: 1rem 1.5rem 2rem; }
+.hr-title { font-size: 1.6rem; font-weight: 600; margin: .5rem 0 1rem; }
+.hr-footer { text-align: center; color: #6b7280; font-size: .85rem; padding: 1rem; }
+.hr-ajax-status { position: fixed; top: .9rem; right: 50%; z-index: 1000; font-size: 1.2rem; color: #3b82f6; }
+
+/* Grid helpers */
+.hr-grid { display: grid; gap: 1rem; }
+.hr-grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.hr-grid-2 { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+.hr-grid-3 { grid-template-columns: 2fr 1fr; }
+@media (max-width: 900px) { .hr-grid-3 { grid-template-columns: 1fr; } }
+.hr-mt { margin-top: 1rem; }
+.hr-row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.hr-spacer { flex: 1; }
+.hr-muted { color: #6b7280; }
+.hr-chart { position: relative; height: 260px; }
+/* Chart.js sizes a canvas to its parent when maintainAspectRatio is false: give the p:chart div the full height */
+.hr-chart > .ui-chart { position: relative; height: 100%; }
+
+/* Forms: label above input, one column on small screens */
+.hr-form { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: .9rem 1.2rem; }
+.hr-form .hr-field { display: flex; flex-direction: column; gap: .3rem; }
+.hr-form .hr-field-wide { grid-column: 1 / -1; }
+.hr-form .ui-inputfield, .hr-form .ui-selectonemenu, .hr-form .ui-inputnumber { width: 100%; }
+/* date picker and auto-complete: input and button side by side */
+.hr-form .ui-calendar, .hr-form .ui-autocomplete { display: flex; width: 100%; }
+.hr-form .ui-calendar > input, .hr-form .ui-autocomplete > input { flex: 1; min-width: 0; }
+@media (max-width: 640px) { .hr-form { grid-template-columns: 1fr; } }
+.hr-form-inline { display: flex; gap: .75rem; align-items: flex-start; flex-wrap: wrap; }
+.hr-form-inline .hr-field { display: flex; flex-direction: column; gap: .3rem; }
+.ui-message-error { margin: 0; }
+
+/* Composite component hr:statCard */
+.hr-stat { display: flex; align-items: center; gap: 1rem; background: #fff; border-radius: 10px;
+    padding: 1rem 1.2rem; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+.hr-stat-icon { width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center;
+    font-size: 1.3rem; color: #fff; background: #3b82f6; }
+.hr-stat-teal .hr-stat-icon { background: #14b8a6; }
+.hr-stat-amber .hr-stat-icon { background: #f59e0b; }
+.hr-stat-violet .hr-stat-icon { background: #8b5cf6; }
+.hr-stat-value { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+.hr-stat-label { color: #6b7280; font-size: .9rem; }
+
+/* Plain h: table of the departments page */
+table.hr-table { width: 100%; border-collapse: collapse; background: #fff; }
+table.hr-table th, table.hr-table td { padding: .55rem .75rem; border-bottom: 1px solid #e5e7eb; text-align: left; }
+table.hr-table th { background: #f8f9fa; font-weight: 600; }
+td.hr-num, th.hr-num { text-align: right; }
+
+/* Wizard steps of the onboarding flow */
+.hr-steps { margin-bottom: 1rem; }
+.hr-error-page { text-align: center; padding: 3rem 1rem; }
+.hr-error-page .pi { font-size: 3rem; color: #ef4444; }
+.hr-plain-button { padding: .5rem 1rem; cursor: pointer; border: 0; border-radius: 6px; background: #3b82f6;
+    color: #fff; font: inherit; font-size: .9rem; }
+.hr-plain-button:hover { background: #2563eb; }
+.hr-plain-danger { background: #ef4444; padding: .35rem .8rem; }
+.hr-plain-danger:hover { background: #dc2626; }
+.hr-form-inline .hr-field { max-width: 22rem; }
+.hr-chip { margin: 0 .4rem .4rem 0; }
+.ui-avatar.hr-avatar { background: #3b82f6; color: #fff; }
+table.hr-dl { border-collapse: collapse; }
+table.hr-dl td { padding: .45rem 1.2rem .45rem 0; vertical-align: top; }
+.hr-code { background: #f1f5f9; padding: .6rem .8rem; border-radius: 6px; overflow-x: auto; font-size: .85rem; }
+.ui-datatable .ui-column-filter { width: 100%; min-width: 6rem; }
+.ui-datatable th .ui-selectonemenu.ui-column-filter { min-width: 8rem; }

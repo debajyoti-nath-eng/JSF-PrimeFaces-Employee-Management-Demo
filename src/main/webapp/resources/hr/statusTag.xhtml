@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<!--
+    Composite component <hr:statusTag status="#{employee.status}"/>: the employee status as a coloured
+    PrimeFaces p:tag, with the translated name.
+-->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:p="primefaces">
+<cc:interface shortDescription="Employee status as a coloured tag">
+    <cc:attribute name="status" required="true" type="com.example.hr.model.EmployeeStatus"/>
+</cc:interface>
+<cc:implementation>
+    <span id="#{cc.clientId}">
+        <p:tag value="#{msg[cc.attrs.status.messageKey]}" severity="#{cc.attrs.status.severity}"
+               rendered="#{not empty cc.attrs.status}"/>
+    </span>
+</cc:implementation>
+</html>

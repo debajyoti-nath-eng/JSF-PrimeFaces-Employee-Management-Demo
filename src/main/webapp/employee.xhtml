@@ -1,0 +1,69 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                xmlns:hr="jakarta.faces.composite/hr"
+                template="/WEB-INF/templates/layout.xhtml">
+
+    <!-- f:viewAction runs before rendering (INVOKE_APPLICATION of a GET request); the id comes from @Param -->
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewAction action="#{employeeDetails.load}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="title">#{employeeDetails.employee.fullName}</ui:define>
+
+    <ui:define name="content">
+        <div class="hr-grid hr-grid-3">
+            <p:card id="details">
+                <f:facet name="title">
+                    <div class="hr-row">
+                        <p:avatar label="#{employeeDetails.employee.firstName.substring(0,1)}#{employeeDetails.employee.lastName.substring(0,1)}"
+                                  styleClass="hr-avatar" size="large" shape="circle"/>
+                        <span>#{employeeDetails.employee.jobTitle}</span>
+                        <hr:statusTag status="#{employeeDetails.employee.status}"/>
+                    </div>
+                </f:facet>
+                <h:panelGrid columns="2" styleClass="hr-dl" columnClasses="hr-muted,">
+                    <h:outputText value="#{msg['employee.code']}"/>
+                    <h:outputText id="code" value="#{employeeDetails.employee.code}"/>
+                    <h:outputText value="#{msg['employee.email']}"/>
+                    <h:outputLink value="mailto:#{employeeDetails.employee.email}">#{employeeDetails.employee.email}</h:outputLink>
+                    <h:outputText value="#{msg['employee.phone']}"/>
+                    <h:outputText value="#{employeeDetails.employee.phone}"/>
+                    <h:outputText value="#{msg['employee.department']}"/>
+                    <h:outputText value="#{employeeDetails.employee.department.name} (#{employeeDetails.employee.department.location})"/>
+                    <h:outputText value="#{msg['employee.manager']}"/>
+                    <h:panelGroup>
+                        <h:link outcome="employee" value="#{employeeDetails.employee.manager.fullName}"
+                                rendered="#{not empty employeeDetails.employee.manager}">
+                            <f:param name="id" value="#{employeeDetails.employee.manager.id}"/>
+                        </h:link>
+                        <h:outputText value="—" rendered="#{empty employeeDetails.employee.manager}"/>
+                    </h:panelGroup>
+                    <h:outputText value="#{msg['employee.hireDate']}"/>
+                    <h:outputText value="#{employeeDetails.employee.hireDate}">
+                        <f:convertDateTime type="localDate" dateStyle="long"/>
+                    </h:outputText>
+                    <h:outputText value="#{msg['employee.salary']}"/>
+                    <h:outputText value="#{employeeDetails.employee.salary}">
+                        <f:convertNumber type="currency" currencyCode="EUR"/>
+                    </h:outputText>
+                </h:panelGrid>
+                <f:facet name="footer">
+                    <!-- Implicit navigation: the outcome "employees" is the page employees.xhtml -->
+                    <p:button value="#{msg['action.back']}" outcome="employees" icon="pi pi-arrow-left"
+                              styleClass="ui-button-outlined"/>
+                </f:facet>
+            </p:card>
+            <p:card title="#{msg['employee.colleagues']}">
+                <p:dataList id="colleagues" value="#{employeeDetails.colleagues}" var="c" emptyMessage="—">
+                    <h:link outcome="employee" value="#{c.fullName}"><f:param name="id" value="#{c.id}"/></h:link>
+                    <span class="hr-muted"> · #{c.jobTitle}</span>
+                </p:dataList>
+            </p:card>
+        </div>
+    </ui:define>
+</ui:composition>

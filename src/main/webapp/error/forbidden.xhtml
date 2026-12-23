@@ -1,0 +1,13 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="title">#{msg['error.forbidden.title']}</ui:define>
+    <ui:define name="content">
+        <div class="hr-error-page">
+            <i class="pi pi-lock" aria-hidden="true"/>
+            <p id="forbiddenText">#{msg['error.forbidden.text']}</p>
+            <p:button value="#{msg['menu.dashboard']}" outcome="/dashboard" icon="pi pi-home"/>
+        </div>
+    </ui:define>
+</ui:composition>

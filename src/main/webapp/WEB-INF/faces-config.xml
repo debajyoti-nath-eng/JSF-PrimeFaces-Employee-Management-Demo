@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<faces-config xmlns="https://jakarta.ee/xml/ns/jakartaee"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-facesconfig_4_1.xsd"
+              version="4.1">
+
+    <application>
+        <!-- New views start in the session's language (see HrViewHandler) -->
+        <view-handler>com.example.hr.web.faces.HrViewHandler</view-handler>
+        <!-- i18n: #{msg['key']} in every page -->
+        <resource-bundle>
+            <base-name>com.example.hr.i18n.messages</base-name>
+            <var>msg</var>
+        </resource-bundle>
+        <!-- Replaces the standard Faces messages ("Validation Error: Value is required.") with our own texts -->
+        <message-bundle>com.example.hr.i18n.messages</message-bundle>
+        <locale-config>
+            <default-locale>en</default-locale>
+            <supported-locale>fr</supported-locale>
+            <supported-locale>de</supported-locale>
+        </locale-config>
+    </application>
+
+    <factory>
+        <exception-handler-factory>com.example.hr.web.faces.HrExceptionHandlerFactory</exception-handler-factory>
+    </factory>
+
+    <lifecycle>
+        <phase-listener>com.example.hr.web.faces.PhaseTimingListener</phase-listener>
+    </lifecycle>
+
+    <!--
+        CSRF protection for GET requests: a protected view can only be opened through a link that Faces rendered
+        (h:link / h:button add a "jakarta.faces.Token" parameter). Typing or bookmarking the URL, or a link on
+        another site, raises ProtectedViewException, which HrExceptionHandler turns into a 403 page.
+        POST requests (every h:form) are protected by the random, server-side view state.
+    -->
+    <protected-views>
+        <url-pattern>/admin/import.xhtml</url-pattern>
+    </protected-views>
+
+    <!-- Navigation rules: outcomes that work from every page. Pages also use implicit navigation. -->
+    <navigation-rule>
+        <from-view-id>*</from-view-id>
+        <navigation-case>
+            <from-outcome>home</from-outcome>
+            <to-view-id>/dashboard.xhtml</to-view-id>
+            <redirect/>
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>employees</from-outcome>
+            <to-view-id>/employees.xhtml</to-view-id>
+            <redirect/>
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>import</from-outcome>
+            <to-view-id>/admin/import.xhtml</to-view-id>
+            <redirect/>
+        </navigation-case>
+    </navigation-rule>
+</faces-config>

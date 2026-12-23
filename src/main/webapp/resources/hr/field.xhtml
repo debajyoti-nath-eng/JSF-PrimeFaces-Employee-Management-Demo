@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!--
+    Composite component <hr:field label="..." for="inputId"> input </hr:field>: a form row with a label, the
+    input given as child content (cc:insertChildren) and its message. The label shows a required marker
+    when the input is required, also when Bean Validation (@NotNull, @NotBlank) makes it so.
+-->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:p="primefaces">
+<cc:interface shortDescription="Label + input + message">
+    <cc:attribute name="label" required="true" type="java.lang.String"/>
+    <cc:attribute name="for" required="true" type="java.lang.String"
+                  shortDescription="The id of the input given as child content"/>
+    <cc:attribute name="wide" default="false" type="java.lang.Boolean"
+                  shortDescription="Span both columns of the form grid"/>
+</cc:interface>
+<cc:implementation>
+    <div id="#{cc.clientId}" class="hr-field #{cc.attrs.wide ? 'hr-field-wide' : ''}">
+        <p:outputLabel for="#{cc.attrs['for']}" value="#{cc.attrs.label}"/>
+        <cc:insertChildren/>
+        <p:message for="#{cc.attrs['for']}" display="text"/>
+    </div>
+</cc:implementation>
+</html>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Appenders>
+        <Console name="console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{HH:mm:ss.SSS} %-5level %-40.40c{1.} - %msg%n"/>
+        </Console>
+    </Appenders>
+    <Loggers>
+        <Logger name="com.example.hr" level="INFO"/>
+        <!-- DEBUG logs the time of every Faces lifecycle phase (PhaseTimingListener) -->
+        <Logger name="com.example.hr.web.faces.PhaseTimingListener" level="INFO"/>
+        <Logger name="org.hibernate" level="WARN"/>
+        <!-- The built-in Hibernate connection pool warns that it is not for production: known, it is a demo -->
+        <Logger name="org.hibernate.orm.connections.pooling" level="ERROR"/>
+        <Logger name="org.eclipse.jetty" level="INFO"/>
+        <Root level="WARN">
+            <AppenderRef ref="console"/>
+        </Root>
+    </Loggers>
+</Configuration>

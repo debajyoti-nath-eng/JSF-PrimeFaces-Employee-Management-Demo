@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!--
+    Composite component <hr:statCard> (namespace xmlns:hr="jakarta.faces.composite/hr"): a dashboard figure
+    with an icon. Usage: <hr:statCard label="Headcount" value="#{bean.headcount}" icon="pi-users" color="teal"/>
+-->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:cc="jakarta.faces.composite">
+<cc:interface shortDescription="A dashboard figure with an icon">
+    <cc:attribute name="label" required="true" type="java.lang.String"/>
+    <cc:attribute name="value" required="true"/>
+    <cc:attribute name="icon" default="pi-chart-bar" type="java.lang.String"
+                  shortDescription="A PrimeIcons name without the 'pi ' prefix"/>
+    <cc:attribute name="color" default="blue" type="java.lang.String"
+                  shortDescription="blue, teal, amber or violet"/>
+    <cc:facet name="footer" shortDescription="Optional small text under the label"/>
+</cc:interface>
+<cc:implementation>
+    <div id="#{cc.clientId}" class="hr-stat hr-stat-#{cc.attrs.color}">
+        <div class="hr-stat-icon"><i class="pi #{cc.attrs.icon}" aria-hidden="true"/></div>
+        <div>
+            <div class="hr-stat-value"><h:outputText id="value" value="#{cc.attrs.value}"/></div>
+            <div class="hr-stat-label">#{cc.attrs.label}</div>
+            <cc:renderFacet name="footer"/>
+        </div>
+    </div>
+</cc:implementation>
+</html>
