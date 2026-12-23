@@ -216,3 +216,8 @@ Selenium or Playwright.
 ## License
 
 [MIT](LICENSE)
+
+## Documentation
+
+- [Architecture overview](docs/ARCHITECTURE.md) - system context, technology layers, components, data model, runtime flows, deployment, and quality attributes.
+- [Business and functional overview](docs/BUSINESS.md) - business capabilities, personas, employee lifecycle, onboarding, CSV import, rules, reporting, and scope.
